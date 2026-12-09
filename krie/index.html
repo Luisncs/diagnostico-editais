@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de editais · krie+</title>
+<meta name="claude:search" content="Site de diagnóstico para proponentes de projetos culturais em Minas Gerais. A pessoa responde sete perguntas sobre seu perfil e projeto e recebe na hora a lista de editais, leis de incentivo e patrocinadores em que pode concorrer, com a rota recomendada para 2027 e um cardápio de serviços. Versão em roxo e laranja feita para a krie+, produtora de projetos culturais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE: direto, de produtor para produtor; frases curtas, nada de juridiquês.
+   IDEA: cartaz lambe-lambe de rua de BH: o diagnóstico sai como um cartaz de programação do ano.
+   PICTURE: o próprio formulário com o contador ao vivo grande; depois a agenda 2027 com meses em letra de cartaz.
+   COLOUR and TYPE: rosa-choque dominante, preto, amarelo de marca-texto; Big Shoulders Display + Work Sans.
+   LAYOUT: faixa rosa com formulário e contador; resultado em faixa branca; cardápio em faixa preta; rodapé rosa. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#121212,#f3f3f3);--ink2:light-dark(#4a4a4a,#c4c4c4);--line:light-dark(#e3e3e3,#2e2e2e);
+--pink:light-dark(#5a2a91,#6b35a8);--pinkInk:#ffffff;--yel:#f47b20;--card:light-dark(#f6f6f6,#1c1c1c);--ok:light-dark(#0b7a3b,#5fd58f);--mid:light-dark(#8a5a00,#f0c060);--no:light-dark(#8a8a8a,#8a8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+h3{font-size:24px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.proto{background:var(--yel);color:#121212;font-size:13px;text-align:center;padding:6px 12px}
+/* hero */
+.hero{background:var(--pink);color:var(--pinkInk)}
+.hero .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lead{font-size:18px;max-width:46ch;margin-top:12px}
+form{display:grid;gap:18px;margin-top:26px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend{font-weight:700;font-size:16px;padding:0;margin-bottom:8px}
+legend small{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid #fff;border-radius:999px;background:#fff;color:#121212;font-weight:500;cursor:pointer}
+.chips input:checked+span{background:var(--yel);color:#fff;border-color:var(--yel)}
+.chips input:focus-visible+span{outline:3px solid var(--yel);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+button,.btn{font:600 16px "Nunito Sans",sans-serif;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid #121212;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.b1{background:var(--yel);color:#fff;border-color:var(--yel)}.b2{background:transparent;color:inherit;border-color:currentColor}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.meter{position:sticky;top:16px;background:#2a1446;color:#fff;border-radius:18px;padding:24px;display:grid;gap:14px;box-shadow:8px 8px 0 rgba(0,0,0,.25)}
+.meter .n{font:900 clamp(72px,10vw,120px)/.9 "Baloo 2",sans-serif;color:var(--yel)}
+.meter .of{font-size:15px;color:#ddd}
+.mrow{display:grid;gap:6px}
+.mbar{height:12px;background:#333;border-radius:6px;overflow:hidden;display:flex}
+.mbar i{display:block;height:100%;transition:width .4s}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#ddd}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+/* result */
+#res[hidden]{display:none}
+.sum{font-size:19px;max-width:70ch;margin-top:10px;color:var(--ink2)}
+.tl{display:grid;gap:0;margin-top:28px;border-top:3px solid var(--ink)}
+.tli{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tli .m{font:800 clamp(30px,4vw,44px)/1 "Baloo 2",sans-serif;color:var(--yel)}
+.tli b{display:block;font-size:17px}
+.tli p{color:var(--ink2);font-size:15px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;margin:4px 6px 0 0;background:var(--card);border:1px solid var(--line)}
+.tag.k{background:var(--yel);color:#121212;border-color:var(--yel)}
+.grp{margin-top:40px;display:grid;gap:14px}
+.grp>p{color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card .pz{font-weight:700;white-space:nowrap;font-size:14px}
+.card .why{font-size:14.5px;color:var(--ink2)}
+.lv{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;justify-self:start}
+.lv.a{background:var(--ok);color:var(--bg)}.lv.m{background:var(--mid);color:var(--bg)}.lv.d{background:var(--ink);color:var(--bg)}
+.card a{font-size:13.5px}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.nolist{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--ink2)}
+.cta{margin-top:40px;background:var(--pink);color:#fff;border-radius:18px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.cta .b2{border-color:#fff;color:#fff}
+.note{font-size:13.5px;color:var(--ink2);margin-top:18px;max-width:80ch}
+/* menu */
+.dark{background:#2a1446;color:#f3f3f3}
+.dark .sub{color:#c4c4c4;max-width:62ch;margin-top:10px;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:32px;counter-reset:s}
+.step{border:2px solid #f3f3f3;border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start;background:#2a1446}
+.step.hi{background:var(--yel);border-color:var(--yel);color:#fff}
+.step .k{font-size:13px;font-weight:600;opacity:.85}
+.step ul{margin:0;padding-left:18px;font-size:14.5px;display:grid;gap:4px}
+.step .pr{margin-top:auto;font-weight:700;border-top:1px solid currentColor;padding-top:10px;font-size:14.5px}
+.step .par{display:inline-block;background:var(--yel);color:#121212;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;justify-self:start}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.way{border-top:3px solid var(--yel);padding-top:14px;display:grid;gap:6px}
+.way p{color:#c4c4c4}
+.extra{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.extra div{background:#3a1f5e;border-radius:14px;padding:16px;display:grid;gap:6px}
+.extra p{color:#c4c4c4;font-size:14.5px}
+footer{background:var(--pink);color:#fff}
+footer .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+footer p{font-size:14.5px}
+.lf{display:grid;gap:12px;margin-top:18px;max-width:440px}.lf label{display:grid;gap:4px;font-weight:600;font-size:15px}.lf input{font:16px "Nunito Sans",sans-serif;min-height:48px;padding:10px 14px;border:2px solid #fff;border-radius:12px;background:#fff;color:#121212}.lf input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}.lf button{justify-self:start}.lmsg{font-weight:600;min-height:1.5em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--yel);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}.meter{position:static;order:-1}}
+@media(max-width:600px){.steps,.ways,footer .in{grid-template-columns:1fr}.cta{grid-template-columns:1fr}.tli{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){.mbar i{transition:none}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth}
+</style></head><body>
+
+<section class="band hero">
+ <div class="in">
+  <div>
+   <p style="font:800 22px 'Baloo 2',sans-serif">krie<span style="color:var(--yel)">+</span></p>
+   <h1>Descubra o potencial do seu projeto</h1>
+   <p class="lead">Responda sete perguntas e veja na hora quais leis, editais e patrocinadores servem para o seu projeto em 2027, e em que ordem entrar em cada um. É rápido, fácil e gratuito.</p>
+   <form id="f" novalidate>
+    <fieldset><legend>1. Quem vai propor o projeto?</legend><div class="chips" data-n="tipo">
+     <label><input type="radio" name="tipo" value="PF"><span>Pessoa física (artista)</span></label>
+     <label><input type="radio" name="tipo" value="COL"><span>Coletivo ou bloco sem CNPJ</span></label>
+     <label><input type="radio" name="tipo" value="MEI"><span>MEI</span></label>
+     <label><input type="radio" name="tipo" value="PJL"><span>Empresa ou produtora</span></label>
+     <label><input type="radio" name="tipo" value="PJS"><span>Associação, instituto ou OSC</span></label></div></fieldset>
+    <fieldset><legend>2. Onde fica o proponente?</legend><div class="chips">
+     <label><input type="radio" name="terr" value="BH"><span>Belo Horizonte</span></label>
+     <label><input type="radio" name="terr" value="RM"><span>Grande BH</span></label>
+     <label><input type="radio" name="terr" value="INT"><span>Interior de Minas</span></label>
+     <label><input type="radio" name="terr" value="FORA"><span>Outro estado</span></label></div></fieldset>
+    <fieldset><legend>3. Qual a linguagem do projeto?</legend><div class="chips">
+     <label><input type="radio" name="ling" value="musica"><span>Música</span></label>
+     <label><input type="radio" name="ling" value="cenicas"><span>Teatro, dança ou circo</span></label>
+     <label><input type="radio" name="ling" value="audiovisual"><span>Audiovisual</span></label>
+     <label><input type="radio" name="ling" value="visuais"><span>Artes visuais ou fotografia</span></label>
+     <label><input type="radio" name="ling" value="literatura"><span>Literatura</span></label>
+     <label><input type="radio" name="ling" value="patrimonio"><span>Patrimônio e restauro</span></label>
+     <label><input type="radio" name="ling" value="carnaval"><span>Carnaval e festas populares</span></label>
+     <label><input type="radio" name="ling" value="festival"><span>Festival ou evento multilinguagem</span></label></div></fieldset>
+    <fieldset><legend>4. O projeto já está aprovado em alguma lei? <small>(marque todas)</small></legend><div class="chips">
+     <label><input type="checkbox" name="apr" value="rouanet"><span>Lei Rouanet</span></label>
+     <label><input type="checkbox" name="apr" value="leic"><span>LEIC-MG</span></label>
+     <label><input type="checkbox" name="apr" value="lmic"><span>LMIC-BH</span></label>
+     <label><input type="checkbox" name="apr" value="nenhuma"><span>Ainda não</span></label></div></fieldset>
+    <fieldset><legend>5. Quanto o projeto custa, mais ou menos?</legend><div class="chips">
+     <label><input type="radio" name="orc" value="1"><span>Até R$ 50 mil</span></label>
+     <label><input type="radio" name="orc" value="2"><span>R$ 50 a 200 mil</span></label>
+     <label><input type="radio" name="orc" value="3"><span>R$ 200 a 500 mil</span></label>
+     <label><input type="radio" name="orc" value="4"><span>Mais de R$ 500 mil</span></label></div></fieldset>
+    <fieldset><legend>6. Você já executou projeto com lei ou edital?</legend><div class="chips">
+     <label><input type="radio" name="hist" value="0"><span>Nunca</span></label>
+     <label><input type="radio" name="hist" value="1"><span>Uma vez</span></label>
+     <label><input type="radio" name="hist" value="2"><span>Várias vezes</span></label></div></fieldset>
+    <fieldset><legend>7. Quando quer realizar?</legend><div class="chips">
+     <label><input type="radio" name="quando" value="s1"><span>1º semestre de 2027</span></label>
+     <label><input type="radio" name="quando" value="s2"><span>2º semestre de 2027</span></label>
+     <label><input type="radio" name="quando" value="28"><span>2028</span></label></div></fieldset>
+    <div class="btns"><button type="submit" class="b1">Ver meu diagnóstico</button><button type="button" class="b2" id="ex">Preencher com um exemplo</button></div>
+   </form>
+  </div>
+  <aside class="meter" aria-live="polite">
+   <span class="of">Servem para o seu perfil</span>
+   <span class="n" id="mn">–</span>
+   <span class="of" id="mof"></span>
+   <div class="mrow"><div class="mbar"><i id="b1" style="background:#5fd58f"></i><i id="b2" style="background:var(--yel)"></i><i id="b3" style="background:#555"></i></div>
+   <div class="mleg"><span><span class="dot" style="background:#5fd58f"></span>Pode entrar já</span><span><span class="dot" style="background:var(--yel)"></span>Depois de aprovar numa lei</span><span><span class="dot" style="background:#555"></span>Não serve agora</span></div></div>
+   <p class="of" id="mhint">Marque as respostas: o contador muda a cada clique.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band" id="res" hidden>
+ <div class="in">
+  <h2 id="rt">Seu diagnóstico</h2>
+  <p class="sum" id="rs"></p>
+  <div class="tl" id="tl"></div>
+  <div class="grp"><h3>Pode entrar já</h3><p>Editais e canais abertos ou previstos em que o seu perfil cabe hoje, do prazo mais próximo para o mais distante.</p><div class="cards" id="g1"></div></div>
+  <div class="grp"><h3>Destrava depois de aprovar numa lei</h3><p>Patrocinadores que só recebem projeto já aprovado. A rota acima mostra qual lei abre cada grupo.</p><div class="cards" id="g2"></div></div>
+  <details><summary id="g3s">Não servem para o seu perfil agora</summary><ul class="nolist" id="g3"></ul></details>
+  <div class="cta"><div><h3>Quer conversar sobre o seu diagnóstico com um especialista da krie+?</h3><p style="margin-top:6px">A gente confere documentos, histórico e orçamento e monta com você a rota do ano: qual lei primeiro, quais patrocinadores procurar e o que precisa estar pronto em cada data.</p></div><div class="btns"><a class="btn b1" href="#contato" style="background:#fff;color:var(--pink);border-color:#fff">Quero falar com a krie+</a><button class="b2" id="cp" type="button">Copiar meu resumo</button><a class="btn b2" href="#servicos">Ver serviços</a></div></div>
+  <p class="note">O diagnóstico automático é indicativo. Janelas marcadas como previstas repetem o ciclo anterior e precisam ser conferidas no edital de cada ano. Organizar o projeto evita erros, mas não garante aprovação nem captação.</p>
+ </div>
+</section>
+
+<section class="band dark" id="servicos">
+ <div class="in">
+  <h2>Do diagnóstico à prestação de contas</h2>
+  <p class="sub">Há 10 anos a krie+ elabora, capta, executa e presta contas de projetos culturais, sociais e esportivos. Agora, com diagnóstico e rotinas automatizadas por mecanismo, cada etapa fica mais rápida e acessível.</p>
+  <div class="steps">
+   <div class="step hi"><span class="k">Porta de entrada</span><h3>Diagnóstico de aderência</h3><ul><li>Perfil cruzado com o radar de editais, atualizado toda semana</li><li>Rota de leis e patrocinadores para o ano</li><li>Conversa com um especialista</li></ul><span class="pr">Gratuito no site · completo sob consulta</span></div>
+   <div class="step"><span class="k">Elaboração</span><h3>Projeto e inscrição</h3><ul><li>Textos, orçamento dentro dos limites da lei e plano de distribuição</li><li>Lei Rouanet, LEIC-MG, LMIC-BH e editais públicos</li><li>Editais de empresas e plataformas de patrocínio</li></ul><span class="pr">Sob consulta</span></div>
+   <div class="step"><span class="k">Captação</span><h3>Patrocínio</h3><ul><li>Quais empresas podem patrocinar por qual lei e quanto deduzem</li><li>Mapa de patrocinadores e calendários</li><li>Apresentação e negociação com as empresas</li></ul><span class="pr">Sob consulta</span></div>
+   <div class="step"><span class="k">Execução</span><h3>Gestão do projeto</h3><ul><li>Contratos, ordens de pagamento e assinatura eletrônica</li><li>Coleta de notas e comprovantes</li><li>Controle financeiro e readequações</li></ul><span class="pr">Sob consulta</span></div>
+   <div class="step"><span class="k">Fechamento</span><h3>Prestação de contas</h3><ul><li>Rouanet (Salic), LEIC-MG e LMIC-BH</li><li>Relatório de atividades e conciliação bancária</li><li>Devolução de saldo e protocolo</li></ul><span class="pr">Sob consulta</span></div>
+  </div>
+  <div class="ways">
+   <div class="way"><h3>Para quem já tem estrutura</h3><p>Valor fixo por etapa, combinado antes de começar.</p></div>
+   <div class="way"><h3>Para quem está começando</h3><p>Entrada reduzida e o restante quando o projeto for aprovado e captado.</p></div>
+  </div>
+  <div class="extra">
+   <div><h3>Consultoria e mentoria</h3><p>Acompanhamento para quem quer aprender a fazer o próprio projeto, em qualquer nível de maturidade.</p></div>
+   <div><h3>Radar de editais</h3><p>Editais novos e prazos da semana, filtrados pelo seu perfil.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band" id="contato">
+ <div class="in">
+  <div><h2>Fale com a krie+</h2><p style="margin-top:8px;font-size:16px">Deixe seu contato e a gente retorna com o diagnóstico completo. Se você já fez o diagnóstico acima, ele vai junto.</p>
+   <form id="lf" class="lf" novalidate>
+    <label>Nome<input name="nome" autocomplete="name" required></label>
+    <label>WhatsApp<input name="wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="(31) 9 0000-0000" required></label>
+    <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+    <button type="submit" class="b1" id="ls">Enviar contato</button>
+    <p id="lmsg" class="lmsg" aria-live="polite"></p>
+   </form>
+   <p style="font-size:13px;margin-top:10px">Seus dados ficam só com a nossa equipe e servem apenas para o retorno.</p>
+  </div>
+  <div><p style="font-size:16px"><b>krie+</b> · gestão de projetos para leis de incentivo e editais</p><p style="margin-top:6px">WhatsApp (31) 9 9663-1256 · manu@kriemais.com.br</p><p style="margin-top:14px">Base do diagnóstico: radar de editais atualizado toda semana com fontes oficiais (Secult-MG, PBH, MinC e páginas dos patrocinadores). Última leitura em <span id="up"></span>.</p></div>
+ </div>
+</footer>
+<div id="toast" hidden></div>
+
+<script>
+{
+const UPDATED="2026-12-07";
+/* quem: PF, COL, MEI, PJL, PJS · terr: BR, MG, BH, BHR (BH + Grande BH), INT (interior MG) · exige: aprovação prévia
+   ab/fe: janela AAAA-MM-DD (null = ano todo) · prev: janela prevista pelo ciclo anterior · conf: confirmado na fonte */
+const A=["PF","COL","MEI","PJL","PJS"];
+const O=[
+{id:"leic",n:"LEIC-MG (Incentivo Fiscal à Cultura) – cota 2027",k:"lei",mec:"LEIC-MG",quem:A,terr:"MG",conf:1,d:"Inscrição aberta o ano todo; o proponente precisa ter mais de 1 ano de domicílio ou sede em Minas. O dinheiro é liberado por ordem de protocolo das declarações de incentivo, e em 2026 as faixas esgotaram entre 19/03 e 24/04: quanto antes aprovar, melhor.",u:"https://secult.mg.gov.br/noticias-artigos/8822-secult-mg-informa-que-recursos-do-incentivo-fiscal-a-cultura-estao-integralmente-comprometidos-conforme-criterios-legais"},
+{id:"rouanet",n:"Lei Rouanet – propostas 2027 (Salic)",k:"lei",mec:"Rouanet",quem:A,terr:"BR",ab:"2027-02-01",fe:"2027-10-31",prev:1,conf:1,d:"Pela regra atual, propostas de 1º/02 a 31/10, sem prorrogação. A instrução normativa de 2027 passou por consulta pública em novembro: conferir as datas quando sair. Proposta cedo abre as chamadas de abril a outubro.",u:"https://www.gov.br/participamaisbrasil/lei-rouanet-instrucao-normativa-do-mecanismo-incentivo-a-projetos-culturais-2026"},
+{id:"lmic",n:"LMIC-BH – Incentivo Fiscal 2027",k:"lei",mec:"LMIC-BH",quem:A,terr:"BH",ab:"2027-02-05",fe:"2027-03-16",prev:1,conf:1,d:"Edital anual para captar via ISS em BH, aberto a pessoa física e jurídica (inclusive MEI) de BH, um projeto por proponente. Em 2026 foi de 05/02 a 16/03.",u:"https://prefeitura.pbh.gov.br/cultura/edital-lmic-2026-incentivo-fiscal"},
+{id:"funfoto",n:"Funarte – Marc Ferrez de Fotografia e Bolsa Solange Zúñiga",k:"ed",mec:"Prêmio Funarte",quem:A,terr:"BR",ling:["visuais"],ab:"2026-11-03",fe:"2026-12-18",conf:1,d:"15 prêmios de R$ 60 mil e 12 bolsas de R$ 47 mil. Só on-line, até 18h.",u:"https://agenciagov.ebc.com.br/noticias/202611/funarte-lanca-duas-chamadas-publicas-para-a-fotografia-brasileira-1"},
+{id:"ultra",n:"Grupo Ultra – projetos incentivados",k:"canal",mec:"Rouanet aprovada",quem:A,terr:"BR",exige:["rouanet"],conf:1,d:"Formulário na Simbi, o ano todo. Pede projeto aprovado com captação aberta até 31/12 do ano vigente (anexar DOU ou certificado de captação).",u:"https://lp.simbi.social/ultra"},
+{id:"descentra",n:"PBH – Descentra 2026",k:"ed",mec:"LMIC Fundo",quem:["PF","COL"],terr:"BH",max:1,ab:"2026-11-19",fe:"2027-01-18",conf:1,d:"Até R$ 40 mil por projeto, só pessoa física com domicílio em BH (MEI não pode). Um projeto por pessoa, inscrição no Mapa Cultural BH até 17h.",u:"https://prefeitura.pbh.gov.br/noticias/edital-descentra-2026-injeta-r-2-milhoes-em-projetos-culturais-de-todas-regioes-de-bh"},
+{id:"deloitte",n:"Deloitte – janela trimestral",k:"canal",mec:"Rouanet aprovada",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-01-01",fe:"2027-01-31",prev:1,conf:1,d:"Janelas em jan, abr, jul e out. Só projeto já aprovado.",u:"https://www.deloitte.com/br/pt/about/people/social-responsibility/incentivo-cultura-esporte.html"},
+{id:"zcpe",n:"PBH – Zona Cultural Praça da Estação",k:"ed",mec:"LMIC Fundo",quem:A,terr:"BH",ab:"2026-12-15",fe:"2027-01-31",prev:1,conf:0,d:"Até R$ 50 mil por projeto no território da Praça da Estação. Edição 2026 ainda não publicada.",u:"https://prefeitura.pbh.gov.br/noticias/lancado-edital-para-fomentar-zona-cultural-praca-da-estacao"},
+{id:"pnab",n:"PNAB Minas – editais da Secult",k:"ed",mec:"Repasse direto",quem:A,terr:"MG",ab:"2027-02-15",fe:"2027-03-31",prev:1,conf:0,d:"Ciclo 2 teve R$ 100,7 mi em 5 editais (fev–mar/26). Ciclo 3 ainda não anunciado.",u:"https://www.agenciaminas.mg.gov.br/noticia/com-investimento-de-r-100-7-milhoes-minas-lanca-editais-do-segundo-ciclo-da-politica-aldir-blanc-e-linha-inedita-para-povos-indigenas/"},
+{id:"funaberta",n:"Funarte Aberta – ocupação dos galpões em BH",k:"ed",mec:"Cessão de espaço",quem:A,terr:"BR",ling:["cenicas","musica","visuais","festival"],ab:"2026-01-01",fe:"2027-04-30",conf:1,d:"Cessão de espaço, sem repasse de dinheiro.",u:"https://www.gov.br/funarte/pt-br/editais-1/2026/programa-funarte-aberta/programa-funarte-aberta-2026-2013-ocupacao-dos-espacos-culturais-da-funarte-centro-tecnico-de-artes"},
+{id:"petrofut",n:"Petrobras – Brasilidades & Futuros",k:"ed",mec:"Rouanet",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-03-30",fe:"2027-05-20",prev:1,conf:1,d:"Em 2026 foi de 30/03 a 20/05.",u:"https://petrobras.com.br/cultural/selecoes-publicas-culturais"},
+{id:"icv",n:"Instituto Cultural Vale – Chamada 2027",k:"ed",mec:"Rouanet",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-04-01",fe:"2027-05-15",prev:1,conf:1,hist:1,d:"Projeto aprovado ou em análise na Rouanet. Em 2026: 53 projetos, R$ 30 mi.",u:"https://institutoculturalvale.org/wp-content/uploads/2026/04/Regulamento-Chamada-Instituto-Cultural-Vale-2026-16-Abr-2026-14h50.pdf"},
+{id:"ccbb",n:"CCBB / Banco do Brasil – ciclo 2028-29",k:"ed",mec:"Rouanet",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-04-01",fe:"2027-05-31",prev:1,conf:1,hist:1,d:"Edital a cada dois anos, inclui o CCBB BH. Programação para 2028-29.",u:"https://nossomeio.com.br/banco-do-brasil-lanca-campanha-para-edital-de-patrocinio-do-ccbb-2026-2027/"},
+{id:"natura",n:"Natura Musical",k:"ed",mec:"Rouanet ou LEIC",quem:A,terr:"BR",ling:["musica"],ab:"2027-04-01",fe:"2027-05-31",prev:1,conf:0,d:"Última janela em 2025; não houve edital em 2026.",u:"https://capta.org.br/fontes-de-financiamento/oportunidades/"},
+{id:"brasilprev",n:"Brasilprev – incentivados",k:"canal",mec:"Rouanet aprovada",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-04-01",fe:"2027-06-30",prev:1,conf:1,d:"Só de abril a junho. Não aceita ICMS nem ISS.",u:"https://www1.brasilprev.com.br/patrocinios-e-doacoes/diretrizes-de-patrocinios"},
+{id:"mapfre",n:"Mapfre – projetos incentivados",k:"ed",mec:"Rouanet",quem:A,terr:"BR",exige:["rouanet"],ab:"2027-05-11",fe:"2027-09-30",prev:1,conf:1,d:"Em 2026, de 11/05 a 30/09 pelo hub da Mapfre.",u:"https://www.mapfre.com.br/media/edital-mapfre-2026-informacoes-vf.pdf"},
+{id:"vale",n:"Vale – seleção direta",k:"ed",mec:"Rouanet aprovada",quem:["PJL","PJS"],terr:"BR",exige:["rouanet"],ab:"2027-06-01",fe:"2027-10-31",prev:1,conf:1,d:"Só pessoa jurídica, projeto já aprovado. Enviar 45 dias antes do início.",u:"https://institutoculturalvale.org/solicitacao-de-patrocinios/"},
+{id:"fec",n:"FEC-MG – editais do Fundo Estadual",k:"ed",mec:"Repasse direto",quem:A,terr:"MG",ab:"2027-06-30",fe:"2027-07-27",prev:1,conf:1,d:"Dinheiro direto, sem captar. Em 2026: 16 editais, de 30/06 a 27/07.",u:"https://www.secult.mg.gov.br/editais/fundo-estadual-de-cultura-fec/editais-fec"},
+{id:"petro",n:"Petrobras – Seleção Cultural",k:"ed",mec:"Rouanet",quem:["PJL","PJS"],terr:"BR",exige:["rouanet"],ab:"2027-07-01",fe:"2027-07-31",prev:1,conf:1,hist:1,d:"Em 2026, R$ 270 mi. Não aceita pessoa física nem MEI.",u:"https://petrobras.com.br/cultural/selecoes-publicas-culturais"},
+{id:"multi",n:"PBH – Multilinguagens e BH nas Telas",k:"ed",mec:"LMIC Fundo",quem:A,terr:"BH",ab:"2027-07-20",fe:"2027-08-17",prev:1,conf:1,d:"Repasse direto do Fundo Municipal. Em 2026, de 20/07 a 17/08.",u:"https://prefeitura.pbh.gov.br/cultura/lei-municipal-de-incentivo-cultura-lmic"},
+{id:"mrs",n:"MRS Logística",k:"canal",mec:"Rouanet",quem:A,terr:"MG",exige:["rouanet"],ab:"2027-07-01",fe:"2027-09-30",prev:1,conf:0,d:"Só municípios da ferrovia; na cultura prioriza restauro.",u:"https://www.mrs.com.br/wp-content/uploads/2025/05/Manual-Incentivados.pdf"},
+{id:"unimedr",n:"Instituto Unimed-BH – Rouanet",k:"canal",mec:"Rouanet aprovada",quem:A,terr:"BHR",exige:["rouanet"],ab:"2027-08-01",fe:"2027-10-31",prev:1,conf:1,d:"Só de agosto a outubro, para executar no ano seguinte.",u:"https://www.unimedbh.com.br/instituto-unimed-bh/patrocinio-a-projetos-culturais"},
+{id:"blocos",n:"Belotur – auxílio a blocos de rua",k:"ed",mec:"Repasse direto",quem:A,terr:"BH",ling:["carnaval"],ab:"2027-09-01",fe:"2027-10-13",prev:1,conf:1,d:"Inscrição no BH Digital, categorias A, B e C.",u:"https://www.em.com.br/gerais/2026/10/7516259-carnaval-2027-prazo-para-auxilio-a-blocos-de-rua-em-bh-e-prorrogado.html"},
+{id:"energisa",n:"Energisa – edital cultural",k:"ed",mec:"Leis de incentivo",quem:A,terr:"INT",exige:["any"],ab:"2027-09-01",fe:"2027-10-09",prev:1,conf:1,d:"Territórios Energisa (Zona da Mata).",u:"https://capta.org.br/fontes-de-financiamento/oportunidades/"},
+{id:"carnlib",n:"Cemig – Carnaval da Liberdade",k:"ed",mec:"LEIC-MG aprovada",quem:A,terr:"MG",ling:["carnaval"],exige:["leic"],ab:"2027-10-28",fe:"2027-11-30",prev:1,conf:1,d:"Exige LEIC aprovada no ato da inscrição.",u:"https://www.cemig.com.br/chamada-publica/carnaval-da-liberdade-cemig-2027/"},
+{id:"eventos",n:"Belotur – BH Cidade dos Eventos",k:"ed",mec:"Patrocínio direto",quem:["PJL","PJS"],terr:"BH",ling:["festival","musica","carnaval"],ab:"2027-10-01",fe:"2027-11-03",prev:1,conf:1,d:"Eventos em BH, só pessoa jurídica.",u:"https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/belotur/2026/edital-de-patrocinio-bh-cidade-dos-eventos.pdf"},
+{id:"restauro",n:"Cemig – Restauro do Patrimônio",k:"ed",mec:"LEIC-MG aprovada",quem:A,terr:"MG",ling:["patrimonio"],exige:["leic"],ab:"2026-12-15",fe:"2027-09-08",prev:1,conf:0,d:"Só restauro de bem tombado. Edição nova ainda não publicada.",u:"https://portal.cemig.com.br/wp-content/uploads/2025/12/chamamento-publico-restauro-do-patrimonio-mineiro-cemig-2025.pdf"},
+{id:"embratur",n:"Embratur – patrocínio",k:"ed",mec:"Patrocínio direto",quem:["PJL","PJS"],terr:"BR",ling:["festival","musica","carnaval"],max4:1,ab:"2027-01-02",fe:"2027-10-03",prev:1,conf:0,d:"Só eventos com promoção internacional do Brasil; patrocina até 60% acima de R$ 200 mil.",u:"https://embratur.com.br/wp-content/uploads/2025/12/Edital-de-Chamamento-Publico-13-2025.pdf"},
+{id:"cemigb",n:"Cemig – Banco de Projetos Cultura",k:"canal",mec:"LEIC ou LMIC aprovada",quem:A,terr:"MG",exige:["leic","lmic"],conf:1,d:"Fluxo contínuo na Simbi. Não cita Rouanet.",u:"https://selecao.simbi.social/cemig"},
+{id:"claro",n:"Claro – cadastro de projetos",k:"canal",mec:"LEIC ou LMIC aprovada",quem:A,terr:"BR",exige:["leic","lmic"],conf:1,lead:150,d:"Só leis de ICMS e ISS; não aceita Rouanet. Cadastrar 150 dias antes do início.",u:"https://www.claro.com.br/institucional/patrocinio/"},
+{id:"unimedl",n:"Instituto Unimed-BH – LMIC",k:"canal",mec:"LMIC aprovada",quem:A,terr:"BHR",exige:["lmic"],conf:1,d:"O ano todo para LMIC-BH. Não aceita LEIC-MG.",u:"https://www.unimedbh.com.br/instituto-unimed-bh/patrocinio-a-projetos-culturais"},
+{id:"usiminas",n:"Instituto Usiminas",k:"canal",mec:"Rouanet ou LEIC aprovada",quem:A,terr:"MG",exige:["rouanet","leic"],conf:1,d:"Sistema Projetar; prioriza proponente local.",u:"https://www.institutousiminas.com/envie-seu-projeto/"},
+{id:"arcelor",n:"Fundação ArcelorMittal",k:"canal",mec:"Cultura incentivada",quem:A,terr:"MG",exige:["any"],conf:1,d:"Só pela plataforma Simbi; comunidades onde a empresa atua.",u:"https://selecao.simbi.social/arcelormittal"},
+{id:"eurofarma",n:"Eurofarma",k:"canal",mec:"Rouanet aprovada",quem:A,terr:"BR",exige:["rouanet"],conf:1,d:"Formulário próprio, o ano todo.",u:"https://www.eurofarma.com.br/cultura-e-esporte"},
+{id:"petrod",n:"Petrobras – Escolha Direta",k:"canal",mec:"Patrocínio",quem:A,terr:"BR",conf:1,lead:150,hist:1,d:"Fora das seleções públicas. Enviar 150 dias antes do início.",u:"https://gestaodepatrocinios.petrobras.com.br/pt"},
+{id:"santander",n:"Santander",k:"canal",mec:"Patrocínio",quem:A,terr:"BR",conf:1,lead:90,hist:1,d:"Por e-mail, 90 dias antes; resposta em até 30 dias.",u:"https://www.santander.com.br/institucional-santander/cultura/projetos-e-patrocinios"},
+{id:"tim",n:"TIM",k:"canal",mec:"Patrocínio",quem:A,terr:"BR",ling:["musica","festival"],conf:1,d:"Por e-mail; foco em música.",u:"https://www.tim.com.br/sobre-a-tim/eventos-e-patrocinios"},
+{id:"vivo",n:"Vivo",k:"canal",mec:"Patrocínio",quem:A,terr:"BR",conf:1,hist:1,d:"Apresentação por e-mail, sem janela divulgada.",u:"https://vivo.com.br/a-vivo/a-empresa/patrocinios/cultura"}
+];
+const LAW={rouanet:"Lei Rouanet",leic:"LEIC-MG",lmic:"LMIC-BH"};
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const dt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ddmm=s=>{const [y,m,d]=s.split("-");return d+"/"+m+(y!=="2026"?"/"+y.slice(2):"")};
+const mlab=s=>{const [y,m]=s.split("-");return MES[+m-1]+"/"+y.slice(2)};
+const live=O.filter(o=>!o.fe||dt(o.fe)>=T);
+
+function read(){const f=new FormData($("#f"));const g=k=>f.get(k);return{tipo:g("tipo"),terr:g("terr"),ling:g("ling"),apr:f.getAll("apr").filter(x=>x!=="nenhuma"),orc:+g("orc")||0,hist:g("hist")===null?null:+g("hist"),quando:g("quando")}}
+function terrOk(t,p){if(!p||t==="BR")return true;if(t==="MG")return p!=="FORA";if(t==="BH")return p==="BH";if(t==="BHR")return p==="BH"||p==="RM";if(t==="INT")return p==="INT";return true}
+const TIP={PF:"pessoa física",COL:"coletivo sem CNPJ",MEI:"MEI",PJL:"empresa",PJS:"associação"};
+function judge(o,p){
+ const why=[];
+ if(p.tipo&&!o.quem.includes(p.tipo))why.push("não aceita "+TIP[p.tipo]);
+ if(!terrOk(o.terr,p.terr))why.push(o.terr==="BH"?"só proponente de BH":o.terr==="BHR"?"só BH e região":o.terr==="INT"?"só territórios no interior":"só Minas Gerais");
+ if(o.ling&&p.ling&&!o.ling.includes(p.ling))why.push("outra linguagem");
+ if(o.max&&p.orc>1)why.push("teto de R$ 40 mil");
+ if(o.max4&&p.orc&&p.orc<3)why.push("pede evento acima de R$ 200 mil");
+ if(o.lead&&p.quando==="s1")why.push("pede "+o.lead+" dias de antecedência");
+ if(why.length)return{s:"no",why};
+ if(o.exige){const has=o.exige.includes("any")?p.apr.length>0:o.exige.some(x=>p.apr.includes(x));
+  if(!has)return{s:"dep",need:o.exige.includes("any")?["leic","rouanet","lmic"]:o.exige}}
+ let pts=0;if(o.ling&&p.ling)pts+=2;if(o.exige)pts+=1;if(o.k==="lei")pts+=1;if(o.hist&&p.hist===0)pts-=2;if(o.hist&&p.hist===2)pts+=1;if(!o.conf)pts-=1;
+ return{s:"ok",lv:pts>=1?"a":"m",warn:o.hist&&p.hist===0?"costuma pesar o histórico do proponente":""};
+}
+function prazo(o){if(!o.ab)return"o ano todo";if(dt(o.ab)<=T)return"até "+ddmm(o.fe);return(o.prev?"prev. ":"")+(o.ab.slice(0,7)===o.fe.slice(0,7)?mlab(o.ab):MES[+o.ab.slice(5,7)-1]+"–"+mlab(o.fe))}
+const ord=o=>o.ab?(dt(o.ab)<=T?dt(o.fe):dt(o.ab)).getTime():9e15;
+function run(){const p=read();return live.map(o=>({o,r:judge(o,p)}))}
+
+function meter(){const p=read();const any=Object.values(p).some(v=>v&&(!Array.isArray(v)||v.length));const R=run();
+ const c={ok:0,dep:0,no:0};R.forEach(x=>c[x.r.s]++);const t=R.length;
+ $("#mn").textContent=any?c.ok+c.dep:t;
+ $("#mof").textContent=any?"de "+t+" oportunidades no radar: "+c.ok+" já, "+c.dep+" depois de aprovar numa lei":t+" oportunidades no radar agora";
+ $("#b1").style.width=(any?c.ok:0)/t*100+"%";$("#b2").style.width=(any?c.dep:0)/t*100+"%";$("#b3").style.width=(any?c.no:t)/t*100+"%";
+ $("#mhint").hidden=any;}
+
+function card(o,r,extra){const lv=r.s==="ok"?(r.lv==="a"?'<span class="lv a">Aderência alta</span>':'<span class="lv m">Aderência média</span>'):'<span class="lv d">Depois de: '+esc(extra)+'</span>';
+ return `<div class="card">${lv}<div class="top"><h3 style="font-size:20px">${esc(o.n)}</h3></div><span class="pz">${esc(prazo(o))} · ${esc(o.mec)}</span><p class="why">${esc(o.d)}${r.warn?" Atenção: "+esc(r.warn)+".":""}</p><span>${o.conf?"":'<span class="tag">regra a confirmar</span>'}<a href="${esc(o.u)}" target="_blank" rel="noopener">Fonte</a></span></div>`}
+
+function render(){const p=read();const R=run();
+ const ok=R.filter(x=>x.r.s==="ok").sort((a,b)=>ord(a.o)-ord(b.o));
+ const dep=R.filter(x=>x.r.s==="dep");const no=R.filter(x=>x.r.s==="no");
+ const laws=ok.filter(x=>x.o.k==="lei");
+ // rota: leis que o perfil pode usar e ainda não tem, com o que cada uma destrava
+ const unlock=k=>dep.filter(x=>x.r.need.includes(k)).map(x=>x.o.n.split(" – ")[0]);
+ const steps=[];
+ laws.filter(x=>!p.apr.includes(x.o.id)).forEach(x=>{const u=unlock(x.o.id);steps.push({m:x.o.ab?MES[+x.o.ab.slice(5,7)-1]:"já",y:x.o.ab,t:"Inscrever na "+x.o.mec,d:x.o.d,u})});
+ ok.filter(x=>x.o.k!=="lei"&&x.o.ab).slice(0,6).forEach(x=>{const s=dt(x.o.ab)<=T;steps.push({m:s?"agora":MES[+x.o.ab.slice(5,7)-1],y:s?"0":x.o.ab,t:x.o.n,d:(s?"Aberto até "+ddmm(x.o.fe)+". ":"")+x.o.d,u:[]})});
+ steps.sort((a,b)=>(a.y||"").localeCompare(b.y||""));
+ $("#tl").innerHTML=steps.length?steps.map(s=>`<div class="tli"><span class="m">${esc(s.m)}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p>${s.u.length?'<div>'+[...new Set(s.u)].map(n=>`<span class="tag k">destrava ${esc(n)}</span>`).join("")+'</div>':""}</div></div>`).join(""):'<div class="tli"><span class="m">–</span><div><b>Nenhuma janela no radar para esse perfil</b><p>Fale com o consultor para olhar editais fora da base.</p></div></div>';
+ $("#g1").innerHTML=ok.map(x=>card(x.o,x.r)).join("")||'<p>Nenhuma oportunidade aberta agora para esse perfil.</p>';
+ $("#g2").innerHTML=dep.map(x=>card(x.o,x.r,x.r.need.map(k=>LAW[k]).join(" ou "))).join("")||'<p>Nenhum patrocinador pendente de aprovação.</p>';
+ $("#g3s").textContent=`Não servem para o seu perfil agora (${no.length})`;
+ $("#g3").innerHTML=no.map(x=>`<li><b>${esc(x.o.n)}</b>: ${esc(x.r.why.join("; "))}</li>`).join("");
+ const lawTxt=laws.length?"Primeiro passo: "+laws.map(x=>x.o.mec).join(", ")+".":"";
+ $("#rs").textContent=`${ok.length} oportunidades servem já e ${dep.length} abrem depois que o projeto for aprovado numa lei. ${lawTxt}`;
+ const miss=["tipo","terr","ling","hist","quando"].filter(k=>p[k]===null).concat(p.orc?[]:["orc"]);
+ if(miss.length)$("#rs").textContent+=" Algumas perguntas ficaram sem resposta, então o resultado é mais amplo.";
+ $("#res").hidden=false;$("#res").scrollIntoView({block:"start"});
+ window._sum=`Diagnóstico de editais (${new Date().toLocaleDateString("pt-BR")})\nPode entrar já:\n`+ok.map(x=>"- "+x.o.n+" ("+prazo(x.o)+")").join("\n")+"\nDepois de aprovar numa lei:\n"+dep.map(x=>"- "+x.o.n+" (exige "+x.r.need.map(k=>LAW[k]).join(" ou ")+")").join("\n");
+}
+$("#f").addEventListener("change",meter);
+$("#f").addEventListener("submit",e=>{e.preventDefault();render()});
+$("#f").addEventListener("change",e=>{if(e.target.name==="apr"){const none=e.target.value==="nenhuma";document.querySelectorAll('[name=apr]').forEach(i=>{if(e.target.checked&&(none?i.value!=="nenhuma":i.value==="nenhuma"))i.checked=false});meter()}});
+$("#ex").addEventListener("click",()=>{const set=(n,v)=>{const i=document.querySelector(`[name=${n}][value="${v}"]`);if(i)i.checked=true};
+ document.querySelectorAll("#f input").forEach(i=>i.checked=false);
+ set("tipo","PJS");set("terr","BH");set("ling","carnaval");set("apr","nenhuma");set("orc","2");set("hist","1");set("quando","28");meter();render()});
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+$("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(window._sum||"");toast("Resumo copiado")}catch(err){toast("Não foi possível copiar aqui")}});
+/* Contatos: vão para a planilha Google pelo Apps Script (ver apps-script.gs). Cole aqui a URL do app da Web. */
+const LEADS_URL="https://script.google.com/macros/s/AKfycbxyAobARX6D3H67p-VaprcE--ZuC5CsOA9B26qkn_jmhSpuOwYHiuGwIgDcrBeh5auUCw/exec";
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const nome=(f.get("nome")||"").trim(),wa=(f.get("wa")||"").trim(),email=(f.get("email")||"").trim();const m=$("#lmsg");
+ if(!nome||wa.replace(/\D/g,"").length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent="Preencha nome, WhatsApp com DDD e um e-mail válido.";return}
+ if(!LEADS_URL){m.textContent="Formulário ainda não conectado à planilha.";return}
+ $("#ls").disabled=true;m.textContent="Enviando…";
+ try{await fetch(LEADS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({nome,wa,email,perfil:read(),resumo:window._sum||"",origem:location.href})});m.textContent="Recebemos seu contato. Obrigado!";e.target.reset()}
+ catch(err){m.textContent="Não foi possível enviar agora. Tente de novo."}finally{$("#ls").disabled=false}});
+$("#up").textContent=UPDATED.split("-").reverse().join("/");
+meter();
+}
+</script>
+</body></html>
