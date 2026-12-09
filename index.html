@@ -336,7 +336,7 @@ $("#ex").addEventListener("click",()=>{const set=(n,v)=>{const i=document.queryS
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
 $("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(window._sum||"");toast("Resumo copiado")}catch(err){toast("Não foi possível copiar aqui")}});
 /* Contatos: vão para a planilha Google pelo Apps Script (ver apps-script.gs). Cole aqui a URL do app da Web. */
-const LEADS_URL="";
+const LEADS_URL="https://script.google.com/macros/s/AKfycbxyAobARX6D3H67p-VaprcE--ZuC5CsOA9B26qkn_jmhSpuOwYHiuGwIgDcrBeh5auUCw/exec";
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const nome=(f.get("nome")||"").trim(),wa=(f.get("wa")||"").trim(),email=(f.get("email")||"").trim();const m=$("#lmsg");
  if(!nome||wa.replace(/\D/g,"").length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent="Preencha nome, WhatsApp com DDD e um e-mail válido.";return}
  if(!LEADS_URL){m.textContent="Formulário ainda não conectado à planilha.";return}
